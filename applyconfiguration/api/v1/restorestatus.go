@@ -8,7 +8,8 @@ package v1
 import (
 	time "time"
 
-	metav1 "k8s.io/client-go/applyconfigurations/meta/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	applyconfigurationsmetav1 "k8s.io/client-go/applyconfigurations/meta/v1"
 )
 
 // RestoreStatusApplyConfiguration represents a declarative configuration of the RestoreStatus type for use
@@ -20,8 +21,11 @@ type RestoreStatusApplyConfiguration struct {
 	Status *string `json:"status,omitempty"`
 	// RequeueTimeNanos contains the time in nanoseconds to wait until the next requeue.
 	RequeueTimeNanos *time.Duration `json:"requeueTimeNanos,omitempty"`
+	// StartTimestamp marks the date/time when the restore acquired the backup/restore lease and started being
+	// processed. The restore timeout is measured from it.
+	StartTimestamp *metav1.Time `json:"startTimestamp,omitempty"`
 	// Conditions represent the latest available observations of the Restore's state.
-	Conditions []metav1.ConditionApplyConfiguration `json:"conditions,omitempty"`
+	Conditions []applyconfigurationsmetav1.ConditionApplyConfiguration `json:"conditions,omitempty"`
 	// Units describes the state of all units which are restored. ProviderRef references the provider restore.
 	Units []IdentifiedUnitStatusApplyConfiguration `json:"units,omitempty"`
 }
@@ -48,10 +52,18 @@ func (b *RestoreStatusApplyConfiguration) WithRequeueTimeNanos(value time.Durati
 	return b
 }
 
+// WithStartTimestamp sets the StartTimestamp field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the StartTimestamp field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithStartTimestamp(value metav1.Time) *RestoreStatusApplyConfiguration {
+	b.StartTimestamp = &value
+	return b
+}
+
 // WithConditions adds the given value to the Conditions field in the declarative configuration
 // and returns the receiver, so that objects can be build by chaining "With" function invocations.
 // If called multiple times, values provided by each call will be appended to the Conditions field.
-func (b *RestoreStatusApplyConfiguration) WithConditions(values ...*metav1.ConditionApplyConfiguration) *RestoreStatusApplyConfiguration {
+func (b *RestoreStatusApplyConfiguration) WithConditions(values ...*applyconfigurationsmetav1.ConditionApplyConfiguration) *RestoreStatusApplyConfiguration {
 	for i := range values {
 		if values[i] == nil {
 			panic("nil value passed to WithConditions")

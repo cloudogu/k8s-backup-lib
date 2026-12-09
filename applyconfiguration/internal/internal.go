@@ -333,6 +333,9 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: requeueTimeNanos
       type:
         namedType: Duration.time
+    - name: startTimestamp
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
     - name: status
       type:
         scalar: string

@@ -57,6 +57,10 @@ type RestoreStatus struct {
 	Status string `json:"status,omitempty"`
 	// RequeueTimeNanos contains the time in nanoseconds to wait until the next requeue.
 	RequeueTimeNanos time.Duration `json:"requeueTimeNanos,omitempty"`
+	// StartTimestamp marks the date/time when the restore acquired the backup/restore lease and started being
+	// processed. The restore timeout is measured from it.
+	// +optional
+	StartTimestamp metav1.Time `json:"startTimestamp,omitempty"`
 	// Conditions represent the latest available observations of the Restore's state.
 	// +listType=map
 	// +listMapKey=type

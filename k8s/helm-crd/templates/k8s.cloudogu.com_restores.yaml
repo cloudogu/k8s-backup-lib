@@ -176,6 +176,12 @@ spec:
                   description: RequeueTimeNanos contains the time in nanoseconds to wait until the next requeue.
                   format: int64
                   type: integer
+                startTimestamp:
+                  description: |-
+                    StartTimestamp marks the date/time when the restore acquired the backup/restore lease and started being
+                    processed. The restore timeout is measured from it.
+                  format: date-time
+                  type: string
                 status:
                   description: Status represents the state of the backup.
                   type: string
