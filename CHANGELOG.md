@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v1.13.0] - 2026-12-10
+### Added
+- [#21] `startTimestamp` in the restore status to measure the restore timeout from
+- UnitState `Inconsistent` for provider finished provider backups after timeout.
+
+### Changed
+- Methods of `RestoreStatus` use pointer receivers, consistent with `BackupStatus`
+
 ## [v1.12.0] - 2026-11-20
 ### Added
 - [#16] Method to truncate backup names with a hash suffix.

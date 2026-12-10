@@ -57,6 +57,10 @@ type RestoreStatus struct {
 	Status string `json:"status,omitempty"`
 	// RequeueTimeNanos contains the time in nanoseconds to wait until the next requeue.
 	RequeueTimeNanos time.Duration `json:"requeueTimeNanos,omitempty"`
+	// StartTimestamp marks the date/time when the restore acquired the backup/restore lease and started being
+	// processed. The restore timeout is measured from it.
+	// +optional
+	StartTimestamp metav1.Time `json:"startTimestamp,omitempty"`
 	// Conditions represent the latest available observations of the Restore's state.
 	// +listType=map
 	// +listMapKey=type
@@ -114,20 +118,20 @@ func (r *Restore) GetFieldSelectorWithName() string {
 
 // GetStatus return the requeueable status.
 func (r *Restore) GetStatus() RequeueableStatus {
-	return r.Status
+	return &r.Status
 }
 
 // GetStatus return the status from the status object.
-func (rs RestoreStatus) GetStatus() string {
+func (rs *RestoreStatus) GetStatus() string {
 	return rs.Status
 }
 
 // GetRequeueTimeNanos returns the requeue time in nano seconds.
-func (rs RestoreStatus) GetRequeueTimeNanos() time.Duration {
+func (rs *RestoreStatus) GetRequeueTimeNanos() time.Duration {
 	return rs.RequeueTimeNanos
 }
 
-// FailedUnits returns all units of the restore in state UnitStateFailed or UnitStateMissing.
-func (rs RestoreStatus) FailedUnits() []IdentifiedUnitStatus {
+// FailedUnits returns all units of the restore in state UnitStateFailed, UnitStateMissing or UnitStateInconsistent.
+func (rs *RestoreStatus) FailedUnits() []IdentifiedUnitStatus {
 	return failedUnits(rs.Units)
 }
