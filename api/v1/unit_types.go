@@ -103,6 +103,11 @@ const (
 	// UnitStateMissing marks an expected unit without a provider object, e.g. because it was never started,
 	// was deleted after a cancellation or did not arrive during a sync.
 	UnitStateMissing UnitState = "Missing"
+	// UnitStateInconsistent marks a unit whose provider succeeded after the timeout.
+	// Already started provider will continue if the timeout is finished.
+	// In this case the maintenance mode will be deactivated and the users could modify data in the system that are
+	// currently part of the unit backup process.
+	UnitStateInconsistent UnitState = "Inconsistent"
 )
 
 // UnitStatus describes the state of a unit.
@@ -183,7 +188,7 @@ type ComponentVersion struct {
 func failedUnits(units []IdentifiedUnitStatus) []IdentifiedUnitStatus {
 	var failed []IdentifiedUnitStatus
 	for _, unit := range units {
-		if unit.State == UnitStateFailed || unit.State == UnitStateMissing {
+		if unit.State == UnitStateFailed || unit.State == UnitStateMissing || unit.State == UnitStateInconsistent {
 			failed = append(failed, unit)
 		}
 	}

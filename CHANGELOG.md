@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - [#21] `startTimestamp` in the restore status to measure the restore timeout from
+- UnitState `Inconsistent` for provider finished provider backups after timeout.
 
 ## [v1.12.0] - 2026-11-20
 ### Added
