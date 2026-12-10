@@ -118,20 +118,20 @@ func (r *Restore) GetFieldSelectorWithName() string {
 
 // GetStatus return the requeueable status.
 func (r *Restore) GetStatus() RequeueableStatus {
-	return r.Status
+	return &r.Status
 }
 
 // GetStatus return the status from the status object.
-func (rs RestoreStatus) GetStatus() string {
+func (rs *RestoreStatus) GetStatus() string {
 	return rs.Status
 }
 
 // GetRequeueTimeNanos returns the requeue time in nano seconds.
-func (rs RestoreStatus) GetRequeueTimeNanos() time.Duration {
+func (rs *RestoreStatus) GetRequeueTimeNanos() time.Duration {
 	return rs.RequeueTimeNanos
 }
 
-// FailedUnits returns all units of the restore in state UnitStateFailed or UnitStateMissing.
-func (rs RestoreStatus) FailedUnits() []IdentifiedUnitStatus {
+// FailedUnits returns all units of the restore in state UnitStateFailed, UnitStateMissing or UnitStateInconsistent.
+func (rs *RestoreStatus) FailedUnits() []IdentifiedUnitStatus {
 	return failedUnits(rs.Units)
 }
