@@ -262,7 +262,7 @@ func (bs *BackupStatus) Units() []IdentifiedUnitStatus {
 	return units
 }
 
-// FailedUnits returns all units of the backup in state UnitStateFailed or UnitStateMissing.
+// FailedUnits returns all units of the backup in state UnitStateFailed, UnitStateMissing or UnitStateInconsistent.
 func (bs *BackupStatus) FailedUnits() []IdentifiedUnitStatus {
 	return failedUnits(bs.Units())
 }
