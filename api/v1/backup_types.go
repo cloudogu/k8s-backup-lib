@@ -116,30 +116,8 @@ type BackupStatus struct {
 	// +patchMergeKey=type
 	// +optional
 	Conditions []metav1.Condition `json:"conditions,omitempty" patchStrategy:"merge" patchMergeKey:"type"`
-	// BackupCoverage defines whether the backup contains the whole system.
-	// +kubebuilder:validation:Enum=full;partial
-	// +optional
-	BackupCoverage BackupCoverage `json:"backupCoverage,omitempty"`
-	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
-	// It is empty if no blueprint was installed.
-	// +optional
-	BlueprintID string `json:"blueprintId,omitempty"`
-	// GlobalConfig describes the global-config unit.
-	// +optional
-	GlobalConfig *GlobalConfigStatus `json:"globalConfig,omitempty"`
-	// V2Dogus describes the unit containing all V2 dogus.
-	// +optional
-	V2Dogus *V2DogusUnitStatus `json:"v2Dogus,omitempty"`
-	// Dogus describes the units of the V3 dogus.
-	// +listType=map
-	// +listMapKey=name
-	// +optional
-	Dogus []DoguUnitStatus `json:"dogus,omitempty"`
-	// Components describes the unit containing the backup of components.
-	// Backupable resources of components are PVCs, ConfigMaps, Secrets, and ServiceAccountProducer-CRs
-	// with the label k8s.cloudogu.com/backup-scope.
-	// +optional
-	Components *ComponentsUnitStatus `json:"components,omitempty"`
+	// UnitsStatus describes the backup units. The ProviderRef of a unit references its provider backup.
+	UnitsStatus `json:",inline"`
 }
 
 // +genclient
@@ -230,41 +208,6 @@ func (bs *BackupStatus) GetStatus() string {
 // GetRequeueTimeNanos returns the requeue time in nanoseconds.
 func (bs *BackupStatus) GetRequeueTimeNanos() time.Duration {
 	return bs.RequeueTimeNanos
-}
-
-// Units returns the status of all units of the backup together with their identifiers.
-func (bs *BackupStatus) Units() []IdentifiedUnitStatus {
-	var units []IdentifiedUnitStatus
-	if bs.GlobalConfig != nil {
-		units = append(units, IdentifiedUnitStatus{
-			Type:       UnitTypeGlobalConfig,
-			UnitStatus: bs.GlobalConfig.UnitStatus,
-		})
-	}
-	if bs.V2Dogus != nil {
-		units = append(units, IdentifiedUnitStatus{
-			Type:       UnitTypeDoguV2,
-			UnitStatus: bs.V2Dogus.UnitStatus,
-		})
-	}
-	for _, dogu := range bs.Dogus {
-		units = append(units, IdentifiedUnitStatus{
-			Type: UnitTypeDogu, Name: dogu.Name,
-			UnitStatus: dogu.UnitStatus,
-		})
-	}
-	if bs.Components != nil {
-		units = append(units, IdentifiedUnitStatus{
-			Type:       UnitTypeComponents,
-			UnitStatus: bs.Components.UnitStatus,
-		})
-	}
-	return units
-}
-
-// FailedUnits returns all units of the backup in state UnitStateFailed, UnitStateMissing or UnitStateInconsistent.
-func (bs *BackupStatus) FailedUnits() []IdentifiedUnitStatus {
-	return failedUnits(bs.Units())
 }
 
 // GetTruncatedName returns a shortened but still unique and reproducible name that fits into the 63-character limit of Kubernetes labels.

@@ -8,6 +8,7 @@ package v1
 import (
 	time "time"
 
+	apiv1 "github.com/cloudogu/k8s-backup-lib/api/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	applyconfigurationsmetav1 "k8s.io/client-go/applyconfigurations/meta/v1"
 )
@@ -26,8 +27,11 @@ type RestoreStatusApplyConfiguration struct {
 	StartTimestamp *metav1.Time `json:"startTimestamp,omitempty"`
 	// Conditions represent the latest available observations of the Restore's state.
 	Conditions []applyconfigurationsmetav1.ConditionApplyConfiguration `json:"conditions,omitempty"`
-	// Units describes the state of all units which are restored. ProviderRef references the provider restore.
-	Units []IdentifiedUnitStatusApplyConfiguration `json:"units,omitempty"`
+	// RestoreCoverage defines whether the restore restores the whole backup.
+	// It is partial if units of the backup are excluded or ignored in the restore.
+	RestoreCoverage *apiv1.BackupCoverage `json:"restoreCoverage,omitempty"`
+	// UnitsStatus describes the restored units. The ProviderRef of a unit references its provider restore.
+	UnitsStatusApplyConfiguration `json:""`
 }
 
 // RestoreStatusApplyConfiguration constructs a declarative configuration of the RestoreStatus type for use with
@@ -73,15 +77,63 @@ func (b *RestoreStatusApplyConfiguration) WithConditions(values ...*applyconfigu
 	return b
 }
 
-// WithUnits adds the given value to the Units field in the declarative configuration
+// WithRestoreCoverage sets the RestoreCoverage field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the RestoreCoverage field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithRestoreCoverage(value apiv1.BackupCoverage) *RestoreStatusApplyConfiguration {
+	b.RestoreCoverage = &value
+	return b
+}
+
+// WithBackupCoverage sets the BackupCoverage field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the BackupCoverage field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCoverage) *RestoreStatusApplyConfiguration {
+	b.UnitsStatusApplyConfiguration.BackupCoverage = &value
+	return b
+}
+
+// WithBlueprintID sets the BlueprintID field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the BlueprintID field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithBlueprintID(value string) *RestoreStatusApplyConfiguration {
+	b.UnitsStatusApplyConfiguration.BlueprintID = &value
+	return b
+}
+
+// WithGlobalConfig sets the GlobalConfig field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the GlobalConfig field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithGlobalConfig(value *GlobalConfigStatusApplyConfiguration) *RestoreStatusApplyConfiguration {
+	b.UnitsStatusApplyConfiguration.GlobalConfig = value
+	return b
+}
+
+// WithV2Dogus sets the V2Dogus field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the V2Dogus field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithV2Dogus(value *V2DogusUnitStatusApplyConfiguration) *RestoreStatusApplyConfiguration {
+	b.UnitsStatusApplyConfiguration.V2Dogus = value
+	return b
+}
+
+// WithDogus adds the given value to the Dogus field in the declarative configuration
 // and returns the receiver, so that objects can be build by chaining "With" function invocations.
-// If called multiple times, values provided by each call will be appended to the Units field.
-func (b *RestoreStatusApplyConfiguration) WithUnits(values ...*IdentifiedUnitStatusApplyConfiguration) *RestoreStatusApplyConfiguration {
+// If called multiple times, values provided by each call will be appended to the Dogus field.
+func (b *RestoreStatusApplyConfiguration) WithDogus(values ...*DoguUnitStatusApplyConfiguration) *RestoreStatusApplyConfiguration {
 	for i := range values {
 		if values[i] == nil {
-			panic("nil value passed to WithUnits")
+			panic("nil value passed to WithDogus")
 		}
-		b.Units = append(b.Units, *values[i])
+		b.UnitsStatusApplyConfiguration.Dogus = append(b.UnitsStatusApplyConfiguration.Dogus, *values[i])
 	}
+	return b
+}
+
+// WithComponents sets the Components field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the Components field is set to the value of the last call.
+func (b *RestoreStatusApplyConfiguration) WithComponents(value *ComponentsUnitStatusApplyConfiguration) *RestoreStatusApplyConfiguration {
+	b.UnitsStatusApplyConfiguration.Components = value
 	return b
 }

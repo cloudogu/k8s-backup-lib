@@ -248,27 +248,6 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: state
       type:
         namedType: com.github.cloudogu.k8s-backup-lib.api.v1.UnitState
-- name: com.github.cloudogu.k8s-backup-lib.api.v1.IdentifiedUnitStatus
-  map:
-    fields:
-    - name: message
-      type:
-        scalar: string
-    - name: name
-      type:
-        scalar: string
-    - name: providerRef
-      type:
-        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.ProviderRef
-    - name: reason
-      type:
-        scalar: string
-    - name: state
-      type:
-        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.UnitState
-    - name: type
-      type:
-        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.UnitType
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.Provider
   scalar: string
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.ProviderRef
@@ -322,6 +301,15 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.RestoreStatus
   map:
     fields:
+    - name: backupCoverage
+      type:
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.BackupCoverage
+    - name: blueprintId
+      type:
+        scalar: string
+    - name: components
+      type:
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.ComponentsUnitStatus
     - name: conditions
       type:
         list:
@@ -330,21 +318,32 @@ var schemaYAML = typed.YAMLObject(`types:
           elementRelationship: associative
           keys:
           - type
+    - name: dogus
+      type:
+        list:
+          elementType:
+            namedType: com.github.cloudogu.k8s-backup-lib.api.v1.DoguUnitStatus
+          elementRelationship: associative
+          keys:
+          - name
+    - name: globalConfig
+      type:
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.GlobalConfigStatus
     - name: requeueTimeNanos
       type:
         namedType: Duration.time
+    - name: restoreCoverage
+      type:
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.BackupCoverage
     - name: startTimestamp
       type:
         namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
     - name: status
       type:
         scalar: string
-    - name: units
+    - name: v2Dogus
       type:
-        list:
-          elementType:
-            namedType: com.github.cloudogu.k8s-backup-lib.api.v1.IdentifiedUnitStatus
-          elementRelationship: atomic
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.V2DogusUnitStatus
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.UnitOptions
   map:
     fields:
@@ -355,8 +354,6 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: boolean
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.UnitState
-  scalar: string
-- name: com.github.cloudogu.k8s-backup-lib.api.v1.UnitType
   scalar: string
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.V2DogusUnitStatus
   map:

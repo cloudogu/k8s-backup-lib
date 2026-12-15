@@ -28,21 +28,8 @@ type BackupStatusApplyConfiguration struct {
 	CompletionTimestamp *metav1.Time `json:"completionTimestamp,omitempty"`
 	// Conditions represent the latest available observations of the Backup's state.
 	Conditions []applyconfigurationsmetav1.ConditionApplyConfiguration `json:"conditions,omitempty"`
-	// BackupCoverage defines whether the backup contains the whole system.
-	BackupCoverage *apiv1.BackupCoverage `json:"backupCoverage,omitempty"`
-	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
-	// It is empty if no blueprint was installed.
-	BlueprintID *string `json:"blueprintId,omitempty"`
-	// GlobalConfig describes the global-config unit.
-	GlobalConfig *GlobalConfigStatusApplyConfiguration `json:"globalConfig,omitempty"`
-	// V2Dogus describes the unit containing all V2 dogus.
-	V2Dogus *V2DogusUnitStatusApplyConfiguration `json:"v2Dogus,omitempty"`
-	// Dogus describes the units of the V3 dogus.
-	Dogus []DoguUnitStatusApplyConfiguration `json:"dogus,omitempty"`
-	// Components describes the unit containing the backup of components.
-	// Backupable resources of components are PVCs, ConfigMaps, Secrets, and ServiceAccountProducer-CRs
-	// with the label k8s.cloudogu.com/backup-scope.
-	Components *ComponentsUnitStatusApplyConfiguration `json:"components,omitempty"`
+	// UnitsStatus describes the backup units. The ProviderRef of a unit references its provider backup.
+	UnitsStatusApplyConfiguration `json:""`
 }
 
 // BackupStatusApplyConfiguration constructs a declarative configuration of the BackupStatus type for use with
@@ -100,7 +87,7 @@ func (b *BackupStatusApplyConfiguration) WithConditions(values ...*applyconfigur
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the BackupCoverage field is set to the value of the last call.
 func (b *BackupStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCoverage) *BackupStatusApplyConfiguration {
-	b.BackupCoverage = &value
+	b.UnitsStatusApplyConfiguration.BackupCoverage = &value
 	return b
 }
 
@@ -108,7 +95,7 @@ func (b *BackupStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCo
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the BlueprintID field is set to the value of the last call.
 func (b *BackupStatusApplyConfiguration) WithBlueprintID(value string) *BackupStatusApplyConfiguration {
-	b.BlueprintID = &value
+	b.UnitsStatusApplyConfiguration.BlueprintID = &value
 	return b
 }
 
@@ -116,7 +103,7 @@ func (b *BackupStatusApplyConfiguration) WithBlueprintID(value string) *BackupSt
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the GlobalConfig field is set to the value of the last call.
 func (b *BackupStatusApplyConfiguration) WithGlobalConfig(value *GlobalConfigStatusApplyConfiguration) *BackupStatusApplyConfiguration {
-	b.GlobalConfig = value
+	b.UnitsStatusApplyConfiguration.GlobalConfig = value
 	return b
 }
 
@@ -124,7 +111,7 @@ func (b *BackupStatusApplyConfiguration) WithGlobalConfig(value *GlobalConfigSta
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the V2Dogus field is set to the value of the last call.
 func (b *BackupStatusApplyConfiguration) WithV2Dogus(value *V2DogusUnitStatusApplyConfiguration) *BackupStatusApplyConfiguration {
-	b.V2Dogus = value
+	b.UnitsStatusApplyConfiguration.V2Dogus = value
 	return b
 }
 
@@ -136,7 +123,7 @@ func (b *BackupStatusApplyConfiguration) WithDogus(values ...*DoguUnitStatusAppl
 		if values[i] == nil {
 			panic("nil value passed to WithDogus")
 		}
-		b.Dogus = append(b.Dogus, *values[i])
+		b.UnitsStatusApplyConfiguration.Dogus = append(b.UnitsStatusApplyConfiguration.Dogus, *values[i])
 	}
 	return b
 }
@@ -145,6 +132,6 @@ func (b *BackupStatusApplyConfiguration) WithDogus(values ...*DoguUnitStatusAppl
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Components field is set to the value of the last call.
 func (b *BackupStatusApplyConfiguration) WithComponents(value *ComponentsUnitStatusApplyConfiguration) *BackupStatusApplyConfiguration {
-	b.Components = value
+	b.UnitsStatusApplyConfiguration.Components = value
 	return b
 }

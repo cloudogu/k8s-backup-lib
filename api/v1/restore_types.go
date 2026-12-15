@@ -68,10 +68,13 @@ type RestoreStatus struct {
 	// +patchMergeKey=type
 	// +optional
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
-	// Units describes the state of all units which are restored. ProviderRef references the provider restore.
-	// +listType=atomic
+	// RestoreCoverage defines whether the restore restores the whole backup.
+	// It is partial if units of the backup are excluded or ignored in the restore.
+	// +kubebuilder:validation:Enum=full;partial
 	// +optional
-	Units []IdentifiedUnitStatus `json:"units,omitempty"`
+	RestoreCoverage BackupCoverage `json:"restoreCoverage,omitempty"`
+	// UnitsStatus describes the restored units. The ProviderRef of a unit references its provider restore.
+	UnitsStatus `json:",inline"`
 }
 
 // +genclient
@@ -85,6 +88,7 @@ type RestoreStatus struct {
 // +kubebuilder:printcolumn:name="ProviderSucceeded",type="string",JSONPath=".status.conditions[?(@.type=='ProviderSucceeded')].status",description="Whether the backup provider finished the restore process successfully. False shows a failure."
 // +kubebuilder:printcolumn:name="WorkloadsRecovered",type="string",JSONPath=".status.conditions[?(@.type=='WorkloadsRecovered')].status",description="Whether the post restore workload operations are completed"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp",description="The age of the resource"
+// +kubebuilder:printcolumn:name="Coverage",type="string",JSONPath=".status.restoreCoverage",description="Whether the restore restores the whole backup"
 
 // Restore is the Schema for the restores API
 type Restore struct {
@@ -129,9 +133,4 @@ func (rs *RestoreStatus) GetStatus() string {
 // GetRequeueTimeNanos returns the requeue time in nano seconds.
 func (rs *RestoreStatus) GetRequeueTimeNanos() time.Duration {
 	return rs.RequeueTimeNanos
-}
-
-// FailedUnits returns all units of the restore in state UnitStateFailed, UnitStateMissing or UnitStateInconsistent.
-func (rs *RestoreStatus) FailedUnits() []IdentifiedUnitStatus {
-	return failedUnits(rs.Units)
 }

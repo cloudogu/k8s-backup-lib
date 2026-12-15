@@ -43,6 +43,10 @@ spec:
           jsonPath: .metadata.creationTimestamp
           name: Age
           type: date
+        - description: Whether the restore restores the whole backup
+          jsonPath: .status.restoreCoverage
+          name: Coverage
+          type: string
       name: v1
       schema:
         openAPIV3Schema:
@@ -113,6 +117,68 @@ spec:
             status:
               description: Status defines the observed state of Restore
               properties:
+                backupCoverage:
+                  description: BackupCoverage defines whether the backup contains the whole system.
+                  enum:
+                    - full
+                    - partial
+                  type: string
+                blueprintId:
+                  description: |-
+                    BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
+                    It is empty if no blueprint was installed.
+                  type: string
+                components:
+                  description: |-
+                    Components describes the unit containing the backup of components.
+                    Backupable resources of components are PVCs, ConfigMaps, Secrets, and ServiceAccountProducer-CRs
+                    with the label k8s.cloudogu.com/backup-scope.
+                  properties:
+                    components:
+                      description: Components contains the components that are part of the unit at the time of the backup.
+                      items:
+                        description: ComponentVersion identifies a component in a specific version.
+                        properties:
+                          name:
+                            description: Name of the component.
+                            type: string
+                          version:
+                            description: Version of the component.
+                            type: string
+                        required:
+                          - name
+                          - version
+                        type: object
+                      type: array
+                      x-kubernetes-list-map-keys:
+                        - name
+                      x-kubernetes-list-type: map
+                    message:
+                      description: Message contains a human-readable explanation of the state.
+                      type: string
+                    providerRef:
+                      description: |-
+                        ProviderRef references the provider object of the unit (e.g. a Velero backup or restore).
+                        It is empty if the provider object was never created, e.g. for the state Missing.
+                      properties:
+                        name:
+                          description: Name of the provider object.
+                          type: string
+                      required:
+                        - name
+                      type: object
+                    reason:
+                      description: Reason contains a programmatic identifier in CamelCase for the state, e.g. ProviderBackupFailed.
+                      type: string
+                    state:
+                      description: State of the unit. It is empty as long as the unit has no terminal result.
+                      enum:
+                        - Succeeded
+                        - Failed
+                        - Missing
+                        - Inconsistent
+                      type: string
+                  type: object
                 conditions:
                   description: Conditions represent the latest available observations of the Restore's state.
                   items:
@@ -172,34 +238,21 @@ spec:
                   x-kubernetes-list-map-keys:
                     - type
                   x-kubernetes-list-type: map
-                requeueTimeNanos:
-                  description: RequeueTimeNanos contains the time in nanoseconds to wait until the next requeue.
-                  format: int64
-                  type: integer
-                startTimestamp:
-                  description: |-
-                    StartTimestamp marks the date/time when the restore acquired the backup/restore lease and started being
-                    processed. The restore timeout is measured from it.
-                  format: date-time
-                  type: string
-                status:
-                  description: Status represents the state of the backup.
-                  type: string
-                units:
-                  description: Units describes the state of all units which are restored. ProviderRef references the provider restore.
+                dogus:
+                  description: Dogus describes the units of the V3 dogus.
                   items:
-                    description: IdentifiedUnitStatus describes the state of a unit together with its identifier.
+                    description: DoguUnitStatus describes the unit of a single V3 dogu.
                     properties:
                       message:
                         description: Message contains a human-readable explanation of the state.
                         type: string
                       name:
-                        description: Name of the dogu. Only set for units of type dogu.
+                        description: Name of the dogu without namespace.
                         type: string
                       providerRef:
                         description: |-
                           ProviderRef references the provider object of the unit (e.g. a Velero backup or restore).
-                          It is set for the states Succeeded and Failed and empty for the state Missing.
+                          It is empty if the provider object was never created, e.g. for the state Missing.
                         properties:
                           name:
                             description: Name of the provider object.
@@ -216,15 +269,126 @@ spec:
                           - Succeeded
                           - Failed
                           - Missing
+                          - Inconsistent
                         type: string
-                      type:
-                        description: Type of the unit.
+                      version:
+                        description: Version of the dogu.
                         type: string
                     required:
-                      - type
+                      - name
+                      - version
                     type: object
                   type: array
-                  x-kubernetes-list-type: atomic
+                  x-kubernetes-list-map-keys:
+                    - name
+                  x-kubernetes-list-type: map
+                globalConfig:
+                  description: GlobalConfig describes the global-config unit.
+                  properties:
+                    domain:
+                      description: Domain of the system at the time of the backup.
+                      type: string
+                    fqdn:
+                      description: FQDN of the system at the time of the backup.
+                      type: string
+                    message:
+                      description: Message contains a human-readable explanation of the state.
+                      type: string
+                    providerRef:
+                      description: |-
+                        ProviderRef references the provider object of the unit (e.g. a Velero backup or restore).
+                        It is empty if the provider object was never created, e.g. for the state Missing.
+                      properties:
+                        name:
+                          description: Name of the provider object.
+                          type: string
+                      required:
+                        - name
+                      type: object
+                    reason:
+                      description: Reason contains a programmatic identifier in CamelCase for the state, e.g. ProviderBackupFailed.
+                      type: string
+                    state:
+                      description: State of the unit. It is empty as long as the unit has no terminal result.
+                      enum:
+                        - Succeeded
+                        - Failed
+                        - Missing
+                        - Inconsistent
+                      type: string
+                  required:
+                    - domain
+                    - fqdn
+                  type: object
+                requeueTimeNanos:
+                  description: RequeueTimeNanos contains the time in nanoseconds to wait until the next requeue.
+                  format: int64
+                  type: integer
+                restoreCoverage:
+                  description: |-
+                    RestoreCoverage defines whether the restore restores the whole backup.
+                    It is partial if units of the backup are excluded or ignored in the restore.
+                  enum:
+                    - full
+                    - partial
+                  type: string
+                startTimestamp:
+                  description: |-
+                    StartTimestamp marks the date/time when the restore acquired the backup/restore lease and started being
+                    processed. The restore timeout is measured from it.
+                  format: date-time
+                  type: string
+                status:
+                  description: Status represents the state of the backup.
+                  type: string
+                v2Dogus:
+                  description: V2Dogus describes the unit containing all V2 dogus.
+                  properties:
+                    dogus:
+                      description: Dogus contains all V2 dogus with their versions in this unit.
+                      items:
+                        description: DoguVersion identifies a dogu in a specific version.
+                        properties:
+                          name:
+                            description: Name of the dogu without namespace.
+                            type: string
+                          version:
+                            description: Version of the dogu.
+                            type: string
+                        required:
+                          - name
+                          - version
+                        type: object
+                      type: array
+                      x-kubernetes-list-map-keys:
+                        - name
+                      x-kubernetes-list-type: map
+                    message:
+                      description: Message contains a human-readable explanation of the state.
+                      type: string
+                    providerRef:
+                      description: |-
+                        ProviderRef references the provider object of the unit (e.g. a Velero backup or restore).
+                        It is empty if the provider object was never created, e.g. for the state Missing.
+                      properties:
+                        name:
+                          description: Name of the provider object.
+                          type: string
+                      required:
+                        - name
+                      type: object
+                    reason:
+                      description: Reason contains a programmatic identifier in CamelCase for the state, e.g. ProviderBackupFailed.
+                      type: string
+                    state:
+                      description: State of the unit. It is empty as long as the unit has no terminal result.
+                      enum:
+                        - Succeeded
+                        - Failed
+                        - Missing
+                        - Inconsistent
+                      type: string
+                  type: object
               type: object
           type: object
       served: true

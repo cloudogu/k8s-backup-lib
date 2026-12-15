@@ -59,13 +59,14 @@ const (
 	UnitTypeComponents UnitType = "components"
 )
 
-// BackupCoverage defines whether a backup contains the whole system.
+// BackupCoverage defines whether a backup contains the whole system or a restore restores the whole backup.
 type BackupCoverage string
 
 const (
-	// BackupCoverageFull marks a backup of the whole system.
+	// BackupCoverageFull marks a backup of the whole system or a restore of the whole backup.
 	BackupCoverageFull BackupCoverage = "full"
-	// BackupCoveragePartial marks a backup which excludes parts of the system.
+	// BackupCoveragePartial marks a backup which excludes parts of the system or a restore which excludes
+	// parts of the backup.
 	BackupCoveragePartial BackupCoverage = "partial"
 )
 
@@ -98,22 +99,23 @@ type UnitState string
 const (
 	// UnitStateSucceeded marks a unit whose provider operation succeeded.
 	UnitStateSucceeded UnitState = "Succeeded"
-	// UnitStateFailed marks a unit whose provider operation failed terminally.
+	// UnitStateFailed marks a unit whose provider operation failed terminally, also after the timeout.
+	// A restore unit is also failed if it was aborted or not started because of the restore timeout.
 	UnitStateFailed UnitState = "Failed"
-	// UnitStateMissing marks an expected unit without a provider object, e.g. because it was never started,
-	// was deleted after a cancellation or did not arrive during a sync.
+	// UnitStateMissing marks an expected unit of a backup without a provider object, e.g. because it was never
+	// started, was deleted after a cancellation or did not arrive during a sync.
 	UnitStateMissing UnitState = "Missing"
-	// UnitStateInconsistent marks a unit whose provider succeeded after the timeout.
-	// Already started provider will continue if the timeout is finished.
-	// In this case the maintenance mode will be deactivated and the users could modify data in the system that are
-	// currently part of the unit backup process.
+	// UnitStateInconsistent marks a backup unit whose provider backup succeeded after the backup timeout.
+	// An already started provider backup continues after the timeout. In the meantime the maintenance mode is
+	// deactivated, so users could modify data in the system that is part of the unit backup.
+	// A restore aborts its running unit at the restore timeout, so restore units are never inconsistent.
 	UnitStateInconsistent UnitState = "Inconsistent"
 )
 
 // UnitStatus describes the state of a unit.
 type UnitStatus struct {
 	// State of the unit. It is empty as long as the unit has no terminal result.
-	// +kubebuilder:validation:Enum=Succeeded;Failed;Missing
+	// +kubebuilder:validation:Enum=Succeeded;Failed;Missing;Inconsistent
 	// +optional
 	State UnitState `json:"state,omitempty"`
 	// Reason contains a programmatic identifier in CamelCase for the state, e.g. ProviderBackupFailed.
@@ -123,7 +125,7 @@ type UnitStatus struct {
 	// +optional
 	Message string `json:"message,omitempty"`
 	// ProviderRef references the provider object of the unit (e.g. a Velero backup or restore).
-	// It is set for the states Succeeded and Failed and empty for the state Missing.
+	// It is empty if the provider object was never created, e.g. for the state Missing.
 	// +optional
 	ProviderRef *ProviderRef `json:"providerRef,omitempty"`
 }
@@ -185,9 +187,69 @@ type ComponentVersion struct {
 	Version string `json:"version"`
 }
 
-func failedUnits(units []IdentifiedUnitStatus) []IdentifiedUnitStatus {
+// UnitsStatus describes the units which are processed by a backup or restore, i.e. the backed up or restored
+// units. Units excluded or ignored by the spec are not part of it.
+type UnitsStatus struct {
+	// BackupCoverage defines whether the backup contains the whole system.
+	// +kubebuilder:validation:Enum=full;partial
+	// +optional
+	BackupCoverage BackupCoverage `json:"backupCoverage,omitempty"`
+	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
+	// It is empty if no blueprint was installed.
+	// +optional
+	BlueprintID string `json:"blueprintId,omitempty"`
+	// GlobalConfig describes the global-config unit.
+	// +optional
+	GlobalConfig *GlobalConfigStatus `json:"globalConfig,omitempty"`
+	// V2Dogus describes the unit containing all V2 dogus.
+	// +optional
+	V2Dogus *V2DogusUnitStatus `json:"v2Dogus,omitempty"`
+	// Dogus describes the units of the V3 dogus.
+	// +listType=map
+	// +listMapKey=name
+	// +optional
+	Dogus []DoguUnitStatus `json:"dogus,omitempty"`
+	// Components describes the unit containing the backup of components.
+	// Backupable resources of components are PVCs, ConfigMaps, Secrets, and ServiceAccountProducer-CRs
+	// with the label k8s.cloudogu.com/backup-scope.
+	// +optional
+	Components *ComponentsUnitStatus `json:"components,omitempty"`
+}
+
+// Units returns the status of all units together with their identifiers.
+func (us *UnitsStatus) Units() []IdentifiedUnitStatus {
+	var units []IdentifiedUnitStatus
+	if us.GlobalConfig != nil {
+		units = append(units, IdentifiedUnitStatus{
+			Type:       UnitTypeGlobalConfig,
+			UnitStatus: us.GlobalConfig.UnitStatus,
+		})
+	}
+	if us.V2Dogus != nil {
+		units = append(units, IdentifiedUnitStatus{
+			Type:       UnitTypeDoguV2,
+			UnitStatus: us.V2Dogus.UnitStatus,
+		})
+	}
+	for _, dogu := range us.Dogus {
+		units = append(units, IdentifiedUnitStatus{
+			Type: UnitTypeDogu, Name: dogu.Name,
+			UnitStatus: dogu.UnitStatus,
+		})
+	}
+	if us.Components != nil {
+		units = append(units, IdentifiedUnitStatus{
+			Type:       UnitTypeComponents,
+			UnitStatus: us.Components.UnitStatus,
+		})
+	}
+	return units
+}
+
+// FailedUnits returns all units in state UnitStateFailed, UnitStateMissing or UnitStateInconsistent.
+func (us *UnitsStatus) FailedUnits() []IdentifiedUnitStatus {
 	var failed []IdentifiedUnitStatus
-	for _, unit := range units {
+	for _, unit := range us.Units() {
 		if unit.State == UnitStateFailed || unit.State == UnitStateMissing || unit.State == UnitStateInconsistent {
 			failed = append(failed, unit)
 		}
