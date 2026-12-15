@@ -5,21 +5,12 @@ This file was generated with "make generate-deepcopy".
 
 package v1
 
-import (
-	apiv1 "github.com/cloudogu/k8s-backup-lib/api/v1"
-)
-
 // UnitsStatusApplyConfiguration represents a declarative configuration of the UnitsStatus type for use
 // with apply.
 //
 // UnitsStatus describes the units which are processed by a backup or restore, i.e. the backed up or restored
 // units. Units excluded or ignored by the spec are not part of it.
 type UnitsStatusApplyConfiguration struct {
-	// BackupCoverage defines whether the backup contains the whole system.
-	BackupCoverage *apiv1.BackupCoverage `json:"backupCoverage,omitempty"`
-	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
-	// It is empty if no blueprint was installed.
-	BlueprintID *string `json:"blueprintId,omitempty"`
 	// GlobalConfig describes the global-config unit.
 	GlobalConfig *GlobalConfigStatusApplyConfiguration `json:"globalConfig,omitempty"`
 	// V2Dogus describes the unit containing all V2 dogus.
@@ -36,22 +27,6 @@ type UnitsStatusApplyConfiguration struct {
 // apply.
 func UnitsStatus() *UnitsStatusApplyConfiguration {
 	return &UnitsStatusApplyConfiguration{}
-}
-
-// WithBackupCoverage sets the BackupCoverage field in the declarative configuration to the given value
-// and returns the receiver, so that objects can be built by chaining "With" function invocations.
-// If called multiple times, the BackupCoverage field is set to the value of the last call.
-func (b *UnitsStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCoverage) *UnitsStatusApplyConfiguration {
-	b.BackupCoverage = &value
-	return b
-}
-
-// WithBlueprintID sets the BlueprintID field in the declarative configuration to the given value
-// and returns the receiver, so that objects can be built by chaining "With" function invocations.
-// If called multiple times, the BlueprintID field is set to the value of the last call.
-func (b *UnitsStatusApplyConfiguration) WithBlueprintID(value string) *UnitsStatusApplyConfiguration {
-	b.BlueprintID = &value
-	return b
 }
 
 // WithGlobalConfig sets the GlobalConfig field in the declarative configuration to the given value

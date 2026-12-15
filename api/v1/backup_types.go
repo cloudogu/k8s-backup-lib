@@ -116,6 +116,14 @@ type BackupStatus struct {
 	// +patchMergeKey=type
 	// +optional
 	Conditions []metav1.Condition `json:"conditions,omitempty" patchStrategy:"merge" patchMergeKey:"type"`
+	// BackupCoverage defines whether the backup contains the whole system.
+	// +kubebuilder:validation:Enum=full;partial
+	// +optional
+	BackupCoverage Coverage `json:"backupCoverage,omitempty"`
+	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
+	// It is empty if no blueprint was installed.
+	// +optional
+	BlueprintID string `json:"blueprintId,omitempty"`
 	// UnitsStatus describes the backup units. The ProviderRef of a unit references its provider backup.
 	UnitsStatus `json:",inline"`
 }

@@ -46,8 +46,6 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: status
       type:
         namedType: com.github.cloudogu.k8s-backup-lib.api.v1.BackupStatus
-- name: com.github.cloudogu.k8s-backup-lib.api.v1.BackupCoverage
-  scalar: string
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.BackupSchedule
   map:
     fields:
@@ -124,7 +122,7 @@ var schemaYAML = typed.YAMLObject(`types:
     fields:
     - name: backupCoverage
       type:
-        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.BackupCoverage
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.Coverage
     - name: blueprintId
       type:
         scalar: string
@@ -197,6 +195,8 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: state
       type:
         namedType: com.github.cloudogu.k8s-backup-lib.api.v1.UnitState
+- name: com.github.cloudogu.k8s-backup-lib.api.v1.Coverage
+  scalar: string
 - name: com.github.cloudogu.k8s-backup-lib.api.v1.DoguUnitStatus
   map:
     fields:
@@ -303,7 +303,7 @@ var schemaYAML = typed.YAMLObject(`types:
     fields:
     - name: backupCoverage
       type:
-        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.BackupCoverage
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.Coverage
     - name: blueprintId
       type:
         scalar: string
@@ -334,7 +334,7 @@ var schemaYAML = typed.YAMLObject(`types:
         namedType: Duration.time
     - name: restoreCoverage
       type:
-        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.BackupCoverage
+        namedType: com.github.cloudogu.k8s-backup-lib.api.v1.Coverage
     - name: startTimestamp
       type:
         namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time

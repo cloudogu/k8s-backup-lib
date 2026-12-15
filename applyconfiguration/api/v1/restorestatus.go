@@ -29,7 +29,12 @@ type RestoreStatusApplyConfiguration struct {
 	Conditions []applyconfigurationsmetav1.ConditionApplyConfiguration `json:"conditions,omitempty"`
 	// RestoreCoverage defines whether the restore restores the whole backup.
 	// It is partial if units of the backup are excluded or ignored in the restore.
-	RestoreCoverage *apiv1.BackupCoverage `json:"restoreCoverage,omitempty"`
+	RestoreCoverage *apiv1.Coverage `json:"restoreCoverage,omitempty"`
+	// BackupCoverage defines whether the restored backup contains the whole system.
+	BackupCoverage *apiv1.Coverage `json:"backupCoverage,omitempty"`
+	// BlueprintID contains the ID of the blueprint which was installed at the time of the restored backup.
+	// It is empty if no blueprint was installed.
+	BlueprintID *string `json:"blueprintId,omitempty"`
 	// UnitsStatus describes the restored units. The ProviderRef of a unit references its provider restore.
 	UnitsStatusApplyConfiguration `json:""`
 }
@@ -80,7 +85,7 @@ func (b *RestoreStatusApplyConfiguration) WithConditions(values ...*applyconfigu
 // WithRestoreCoverage sets the RestoreCoverage field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the RestoreCoverage field is set to the value of the last call.
-func (b *RestoreStatusApplyConfiguration) WithRestoreCoverage(value apiv1.BackupCoverage) *RestoreStatusApplyConfiguration {
+func (b *RestoreStatusApplyConfiguration) WithRestoreCoverage(value apiv1.Coverage) *RestoreStatusApplyConfiguration {
 	b.RestoreCoverage = &value
 	return b
 }
@@ -88,8 +93,8 @@ func (b *RestoreStatusApplyConfiguration) WithRestoreCoverage(value apiv1.Backup
 // WithBackupCoverage sets the BackupCoverage field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the BackupCoverage field is set to the value of the last call.
-func (b *RestoreStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCoverage) *RestoreStatusApplyConfiguration {
-	b.UnitsStatusApplyConfiguration.BackupCoverage = &value
+func (b *RestoreStatusApplyConfiguration) WithBackupCoverage(value apiv1.Coverage) *RestoreStatusApplyConfiguration {
+	b.BackupCoverage = &value
 	return b
 }
 
@@ -97,7 +102,7 @@ func (b *RestoreStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupC
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the BlueprintID field is set to the value of the last call.
 func (b *RestoreStatusApplyConfiguration) WithBlueprintID(value string) *RestoreStatusApplyConfiguration {
-	b.UnitsStatusApplyConfiguration.BlueprintID = &value
+	b.BlueprintID = &value
 	return b
 }
 

@@ -28,6 +28,11 @@ type BackupStatusApplyConfiguration struct {
 	CompletionTimestamp *metav1.Time `json:"completionTimestamp,omitempty"`
 	// Conditions represent the latest available observations of the Backup's state.
 	Conditions []applyconfigurationsmetav1.ConditionApplyConfiguration `json:"conditions,omitempty"`
+	// BackupCoverage defines whether the backup contains the whole system.
+	BackupCoverage *apiv1.Coverage `json:"backupCoverage,omitempty"`
+	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
+	// It is empty if no blueprint was installed.
+	BlueprintID *string `json:"blueprintId,omitempty"`
 	// UnitsStatus describes the backup units. The ProviderRef of a unit references its provider backup.
 	UnitsStatusApplyConfiguration `json:""`
 }
@@ -86,8 +91,8 @@ func (b *BackupStatusApplyConfiguration) WithConditions(values ...*applyconfigur
 // WithBackupCoverage sets the BackupCoverage field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the BackupCoverage field is set to the value of the last call.
-func (b *BackupStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCoverage) *BackupStatusApplyConfiguration {
-	b.UnitsStatusApplyConfiguration.BackupCoverage = &value
+func (b *BackupStatusApplyConfiguration) WithBackupCoverage(value apiv1.Coverage) *BackupStatusApplyConfiguration {
+	b.BackupCoverage = &value
 	return b
 }
 
@@ -95,7 +100,7 @@ func (b *BackupStatusApplyConfiguration) WithBackupCoverage(value apiv1.BackupCo
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the BlueprintID field is set to the value of the last call.
 func (b *BackupStatusApplyConfiguration) WithBlueprintID(value string) *BackupStatusApplyConfiguration {
-	b.UnitsStatusApplyConfiguration.BlueprintID = &value
+	b.BlueprintID = &value
 	return b
 }
 

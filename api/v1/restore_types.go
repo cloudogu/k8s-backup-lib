@@ -72,7 +72,15 @@ type RestoreStatus struct {
 	// It is partial if units of the backup are excluded or ignored in the restore.
 	// +kubebuilder:validation:Enum=full;partial
 	// +optional
-	RestoreCoverage BackupCoverage `json:"restoreCoverage,omitempty"`
+	RestoreCoverage Coverage `json:"restoreCoverage,omitempty"`
+	// BackupCoverage defines whether the restored backup contains the whole system.
+	// +kubebuilder:validation:Enum=full;partial
+	// +optional
+	BackupCoverage Coverage `json:"backupCoverage,omitempty"`
+	// BlueprintID contains the ID of the blueprint which was installed at the time of the restored backup.
+	// It is empty if no blueprint was installed.
+	// +optional
+	BlueprintID string `json:"blueprintId,omitempty"`
 	// UnitsStatus describes the restored units. The ProviderRef of a unit references its provider restore.
 	UnitsStatus `json:",inline"`
 }

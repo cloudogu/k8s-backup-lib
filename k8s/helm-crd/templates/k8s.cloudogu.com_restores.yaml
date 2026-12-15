@@ -118,14 +118,14 @@ spec:
               description: Status defines the observed state of Restore
               properties:
                 backupCoverage:
-                  description: BackupCoverage defines whether the backup contains the whole system.
+                  description: BackupCoverage defines whether the restored backup contains the whole system.
                   enum:
                     - full
                     - partial
                   type: string
                 blueprintId:
                   description: |-
-                    BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
+                    BlueprintID contains the ID of the blueprint which was installed at the time of the restored backup.
                     It is empty if no blueprint was installed.
                   type: string
                 components:

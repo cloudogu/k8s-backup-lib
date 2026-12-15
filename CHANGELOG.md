@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so that clients get the same information about the restored units as about the backed up units
 - [#23] `restoreCoverage` in the Restore status, which defines whether the restore restores the whole backup
 
+### Changed
+- Rename the type `BackupCoverage` to `Coverage` and its values `BackupCoverageFull`/`BackupCoveragePartial`
+  to `CoverageFull`/`CoveragePartial`, because it describes the coverage of backups and restores
+
 ### Removed
 - [#23] `units` in the Restore status, it was never set; use the unit status fields instead
 

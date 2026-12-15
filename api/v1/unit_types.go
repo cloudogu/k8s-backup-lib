@@ -6,7 +6,7 @@ const (
 	BackupLabelKey = "k8s.cloudogu.com/backup"
 	// BackupTypeLabelKey contains the UnitType of the provider backup.
 	BackupTypeLabelKey = "k8s.cloudogu.com/backup-type"
-	// BackupCoverageLabelKey contains the BackupCoverage of the Cloudogu backup.
+	// BackupCoverageLabelKey contains the Coverage of the Cloudogu backup.
 	BackupCoverageLabelKey = "k8s.cloudogu.com/backup-coverage"
 	// DoguNameLabelKey contains the name of the dogu of a unit of type UnitTypeDogu.
 	DoguNameLabelKey = "k8s.cloudogu.com/dogu.name"
@@ -59,15 +59,15 @@ const (
 	UnitTypeComponents UnitType = "components"
 )
 
-// BackupCoverage defines whether a backup contains the whole system or a restore restores the whole backup.
-type BackupCoverage string
+// Coverage defines whether a backup contains the whole system or a restore restores the whole backup.
+type Coverage string
 
 const (
-	// BackupCoverageFull marks a backup of the whole system or a restore of the whole backup.
-	BackupCoverageFull BackupCoverage = "full"
-	// BackupCoveragePartial marks a backup which excludes parts of the system or a restore which excludes
+	// CoverageFull marks a backup of the whole system or a restore of the whole backup.
+	CoverageFull Coverage = "full"
+	// CoveragePartial marks a backup which excludes parts of the system or a restore which excludes
 	// parts of the backup.
-	BackupCoveragePartial BackupCoverage = "partial"
+	CoveragePartial Coverage = "partial"
 )
 
 // UnitOptions defines which units are processed.
@@ -190,14 +190,6 @@ type ComponentVersion struct {
 // UnitsStatus describes the units which are processed by a backup or restore, i.e. the backed up or restored
 // units. Units excluded or ignored by the spec are not part of it.
 type UnitsStatus struct {
-	// BackupCoverage defines whether the backup contains the whole system.
-	// +kubebuilder:validation:Enum=full;partial
-	// +optional
-	BackupCoverage BackupCoverage `json:"backupCoverage,omitempty"`
-	// BlueprintID contains the ID of the blueprint which was installed at the time of the backup.
-	// It is empty if no blueprint was installed.
-	// +optional
-	BlueprintID string `json:"blueprintId,omitempty"`
 	// GlobalConfig describes the global-config unit.
 	// +optional
 	GlobalConfig *GlobalConfigStatus `json:"globalConfig,omitempty"`
