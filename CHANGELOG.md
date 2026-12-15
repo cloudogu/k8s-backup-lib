@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- [#23] Unit status (`globalConfig`, `v2Dogus`, `dogus`, `components`), `backupCoverage` and `blueprintId` in the Restore status,
+  so that clients get the same information about the restored units as about the backed up units
+- [#23] `restoreCoverage` in the Restore status, which defines whether the restore restores the whole backup
+
+### Changed
+- Rename the type `BackupCoverage` to `Coverage` and its values `BackupCoverageFull`/`BackupCoveragePartial`
+  to `CoverageFull`/`CoveragePartial`, because it describes the coverage of backups and restores
+
+### Removed
+- [#23] `units` in the Restore status, it was never set; use the unit status fields instead
+
+### Fixed
+- The CRDs accept the UnitState `Inconsistent`
 
 ## [v1.13.0] - 2026-12-10
 ### Added

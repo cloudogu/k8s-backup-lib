@@ -21,7 +21,7 @@ type UnitStatusApplyConfiguration struct {
 	// Message contains a human-readable explanation of the state.
 	Message *string `json:"message,omitempty"`
 	// ProviderRef references the provider object of the unit (e.g. a Velero backup or restore).
-	// It is set for the states Succeeded and Failed and empty for the state Missing.
+	// It is empty if the provider object was never created, e.g. for the state Missing.
 	ProviderRef *ProviderRefApplyConfiguration `json:"providerRef,omitempty"`
 }
 

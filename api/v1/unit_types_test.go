@@ -7,13 +7,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestBackupStatus_Units(t *testing.T) {
+func TestUnitsStatus_Units(t *testing.T) {
 	t.Run("should return no units for empty status", func(t *testing.T) {
-		assert.Empty(t, (&BackupStatus{}).Units())
+		assert.Empty(t, (&UnitsStatus{}).Units())
 	})
 
 	t.Run("should return all units with identifiers", func(t *testing.T) {
-		status := BackupStatus{
+		status := UnitsStatus{
 			GlobalConfig: &GlobalConfigStatus{
 				State: UnitStateSucceeded, ProviderRef: &ProviderRef{Name: "backup-global-config"},
 				FQDN: "ces.example.com", Domain: "example.com",
@@ -42,8 +42,8 @@ func TestBackupStatus_Units(t *testing.T) {
 	})
 }
 
-func TestBackupStatus_FailedUnits(t *testing.T) {
-	status := BackupStatus{
+func TestUnitsStatus_FailedUnits(t *testing.T) {
+	status := UnitsStatus{
 		GlobalConfig: &GlobalConfigStatus{State: UnitStateMissing, Reason: "NotStarted"},
 		Dogus: []DoguUnitStatus{
 			{Name: "scm", Version: "3.0.0-1", State: UnitStateFailed},
@@ -63,18 +63,31 @@ func TestBackupStatus_FailedUnits(t *testing.T) {
 	assert.Equal(t, UnitIdentifier{Type: UnitTypeDogu, Name: "nexus"}, actual[2].UnitIdentifier)
 }
 
+func TestBackupStatus_FailedUnits(t *testing.T) {
+	status := BackupStatus{
+		V2Dogus: &V2DogusUnitStatus{State: UnitStateMissing},
+		Dogus:   []DoguUnitStatus{{Name: "scm", State: UnitStateSucceeded}}}
+
+	actual := status.FailedUnits()
+
+	require.Len(t, actual, 1)
+	assert.Equal(t, UnitIdentifier{Type: UnitTypeDoguV2}, actual[0].UnitIdentifier)
+}
+
 func TestRestoreStatus_FailedUnits(t *testing.T) {
-	status := RestoreStatus{Units: []IdentifiedUnitStatus{
-		{Type: UnitTypeComponents, State: UnitStateSucceeded},
-		{Type: UnitTypeDogu, Name: "scm", State: UnitStateFailed},
-		{Type: UnitTypeDoguV2, State: UnitStateMissing},
-		{Type: UnitTypeDogu, Name: "nexus", State: UnitStateInconsistent},
-	}}
+	status := RestoreStatus{
+		Components: &ComponentsUnitStatus{State: UnitStateSucceeded},
+		V2Dogus:    &V2DogusUnitStatus{State: UnitStateFailed},
+		Dogus: []DoguUnitStatus{
+			{Name: "nexus", State: UnitStateInconsistent},
+			{Name: "scm", State: UnitStateFailed},
+			{Name: "ldap", UnitStatus: UnitStatus{}},
+		}}
 
 	actual := status.FailedUnits()
 
 	require.Len(t, actual, 3)
-	assert.Equal(t, UnitIdentifier{Type: UnitTypeDogu, Name: "scm"}, actual[0].UnitIdentifier)
-	assert.Equal(t, UnitIdentifier{Type: UnitTypeDoguV2}, actual[1].UnitIdentifier)
-	assert.Equal(t, UnitIdentifier{Type: UnitTypeDogu, Name: "nexus"}, actual[2].UnitIdentifier)
+	assert.Equal(t, UnitIdentifier{Type: UnitTypeDoguV2}, actual[0].UnitIdentifier)
+	assert.Equal(t, UnitIdentifier{Type: UnitTypeDogu, Name: "nexus"}, actual[1].UnitIdentifier)
+	assert.Equal(t, UnitIdentifier{Type: UnitTypeDogu, Name: "scm"}, actual[2].UnitIdentifier)
 }
